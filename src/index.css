@@ -20,3 +20,12 @@
 .cluster-pin { background: rgb(var(--c-forest)); color: #fff; border-radius: 9999px; display:flex; align-items:center; justify-content:center; font-weight:700; border:3px solid rgb(var(--c-cream)); box-shadow:0 4px 12px rgba(0,0,0,.3); }
 .tour-pin { background: rgb(var(--c-terra)); border-radius: 9999px; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.4); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.section-dark h1,
+.section-dark h2,
+.section-dark h3 {
+  color: #f7f3ea !important;
+}
+
+.section-dark p {
+  color: #d5ded2 !important;
+}
