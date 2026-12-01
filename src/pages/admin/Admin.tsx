@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { AuditDetails } from '../../components/AuditDetails';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2, Plus } from 'lucide-react';
