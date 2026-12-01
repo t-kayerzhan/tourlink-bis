@@ -55,7 +55,12 @@ export default function Tours() {
           </div>
           {f.q.trim().length >= 2 && (dest.length > 0 || ag.length > 0) && (
             <div className="card mb-6 space-y-3 p-4">
-              {dest.length > 0 && <div><p className="label">{t('ent_destinations')}</p><div className="flex flex-wrap gap-2">{dest.map((d) => <button key={d.entity_id} className="chip hover:bg-sage/40" onClick={() => { const p = new URLSearchParams(params); p.delete('q'); p.set('city', d.title); setParams(p); }}>{d.title} · {d.subtitle} ({d.tour_count})</button>)}</div></div>}
+              {dest.length > 0 && <div><p className="label">{t('ent_destinations')}</p><div className="flex flex-wrap gap-2">{dest.map((d) => <button key={d.entity_id} className="chip hover:bg-sage/40" onClick={() => {
+  const p = new URLSearchParams(params);
+  p.delete('q');
+  p.set('city', d.title);
+  setParams(p, { replace: true });
+}}>{d.title} · {d.subtitle} ({d.tour_count})</button>)}</div></div>}
               {ag.length > 0 && <div><p className="label">{t('ent_agencies')}</p><div className="flex flex-wrap gap-2">{ag.map((a) => <Link key={a.entity_id} to={`/agencies/${a.entity_id}`} className="chip hover:bg-sage/40">{a.title} ({a.tour_count})</Link>)}</div></div>}
             </div>)}
           {tours.isLoading ? <Spinner label={t('loading')} /> : tours.error ? <ErrorBox message={(tours.error as Error).message} onRetry={() => tours.refetch()} /> :
