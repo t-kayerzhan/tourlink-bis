@@ -43,12 +43,62 @@ export default function TourDetail() {
     toast.ok(t('booking_created')); nav(`/checkout/${data as string}`);
   }
   async function toggleFav() { if (!session) { nav('/login', { state: { from: `/tours/${id}` } }); return; } try { await fav.toggle(id); } catch (e) { toast.err(errMsg(e)); } }
-  const [rate, setRate] = useState(5); const [comment, setComment] = useState('');
+  const [rate, setRate] = useState(5); const [comment, setComment] = useState(''); const [reviewBusy, setReviewBusy] = useState(false);
   async function review(e: React.FormEvent) {
-    e.preventDefault(); if (comment.length > 2000) return;
-    const { error } = await supabase.from('reviews').insert({ user_id: session!.user.id, tour_id: id, rating: rate, comment: comment.trim() });
-    if (error) { toast.err(error.code === '23505' ? t('review_dup') : error.code === '42501' ? t('review_not_eligible') : errMsg(error)); return; }
-    setComment(''); toast.ok(t('review_added')); qc.invalidateQueries({ queryKey: ['reviews', id] }); qc.invalidateQueries({ queryKey: ['tour', id] });
+    e.preventDefault();
+    if (!session || reviewBusy || comment.length > 2000) return;
+
+    setReviewBusy(true);
+    try {
+      const { data: eligibleBookings, error: bookingError } = await supabase
+        .from('bookings')
+        .select('id,status,tour_dates!inner(tour_id)')
+        .eq('tourist_id', session.user.id)
+        .eq('tour_dates.tour_id', id)
+        .in('status', ['confirmed', 'completed'])
+        .limit(1);
+
+      if (bookingError) {
+        toast.err(errMsg(bookingError));
+        return;
+      }
+
+      if (!eligibleBookings?.length) {
+        toast.err(t('review_not_eligible'));
+        return;
+      }
+
+      const { error } = await supabase.from('reviews').insert({
+        user_id: session.user.id,
+        tour_id: id,
+        rating: rate,
+        comment: comment.trim(),
+      });
+
+      if (error) {
+        if (error.code === '23505') {
+          toast.err(t('review_dup'));
+        } else if (error.code === '42501') {
+          toast.err(
+            i18n.language.startsWith('ru')
+              ? 'Бронирование подтверждено, но Supabase отклонил запись отзыва (42501). Проверьте RLS-политику таблицы reviews.'
+              : 'Booking found, but Supabase rejected the review (42501). Check the reviews table RLS policy.'
+          );
+        } else {
+          toast.err(errMsg(error));
+        }
+        return;
+      }
+
+      setComment('');
+      toast.ok(t('review_added'));
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['reviews', id] }),
+        qc.invalidateQueries({ queryKey: ['tour', id] }),
+      ]);
+    } finally {
+      setReviewBusy(false);
+    }
   }
 
   if (tour.isLoading) return <Spinner />;
@@ -86,7 +136,7 @@ export default function TourDetail() {
             {!reviews.data?.length ? <p className="text-mute">{t('no_reviews')}</p> : <ul className="space-y-3">{reviews.data.map((r) => <li key={r.id} className="card p-4"><p className="flex items-center gap-1 text-sm">{Array.from({ length: r.rating }).map((_, i) => <Star key={i} className="h-4 w-4 fill-terra text-terra" />)} <span className="ml-2 text-mute">{fmtDate(r.created_at, i18n.language)} · {t('verified_traveler')}</span></p>{r.comment && <p className="mt-1 whitespace-pre-line text-sm">{r.comment}</p>}</li>)}</ul>}
             {session && role === 'tourist' && <form onSubmit={review} className="card mt-4 space-y-3 p-4"><h3 className="text-2xl">{t('write_review')}</h3>
               <Field label={t('rating')}><select className="input" value={rate} onChange={(e) => setRate(+e.target.value)}>{[5, 4, 3, 2, 1].map((n) => <option key={n}>{n}</option>)}</select></Field>
-              <Field label={t('comment')}><textarea className="input" rows={3} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} /></Field><button className="btn btn-forest">{t('submit')}</button><p className="text-xs text-mute">{t('review_rule')}</p></form>}
+              <Field label={t('comment')}><textarea className="input" rows={3} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} /></Field><button className="btn btn-forest" disabled={reviewBusy}>{reviewBusy ? '…' : t('submit')}</button><p className="text-xs text-mute">{t('review_rule')}</p></form>}
           </section>
         </div>
         <aside className="lg:sticky lg:top-24 lg:h-fit">
