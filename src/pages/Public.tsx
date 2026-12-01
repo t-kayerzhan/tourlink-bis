@@ -1,3 +1,4 @@
+
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ShieldCheck, MapPin } from 'lucide-react';
@@ -7,7 +8,6 @@ import type { Agency, Destination } from '../lib/types';
 import { searchTours, emptyFilters } from '../lib/hooks';
 import { TourCard } from '../components/TourCard';
 import { Spinner, ErrorBox, Empty, PageHeader } from '../components/ui';
-
 
 export function Destinations() {
   const { t } = useTranslation();
@@ -21,7 +21,6 @@ export function Destinations() {
           .select('*')
           .order('country')
           .order('city'),
-
         supabase
           .from('tours')
           .select('destination_id')
@@ -63,8 +62,7 @@ export function Destinations() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-
+    <div className="mx-auto max-w-7xl px-4 py-10 text-[#173B30] dark:text-[#F7F3EA]">
       <PageHeader
         title={t('nav_destinations')}
         sub={t('dest_sub')}
@@ -72,13 +70,11 @@ export function Destinations() {
 
       {[...by.entries()].map(([country, ds]) => (
         <section key={country} className="mb-8">
-
-          <h2 className="mb-3 text-3xl">
+          <h2 className="mb-3 text-3xl text-[#173B30] dark:text-[#F7F3EA]">
             {country}
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
             {ds!.map(d => {
               const photoUrl = d.image_path
                 ? supabase.storage
@@ -90,11 +86,9 @@ export function Destinations() {
                 <Link
                   key={d.id}
                   to={`/tours?country=${encodeURIComponent(d.country)}&city=${encodeURIComponent(d.city)}`}
-                  className="card overflow-hidden transition hover:-translate-y-1"
+                  className="card overflow-hidden transition hover:-translate-y-1 dark:border-[#41564A] dark:bg-[#1C3026]"
                 >
-
-                  <div className="relative aspect-[16/10] overflow-hidden bg-sand">
-
+                  <div className="relative aspect-[16/10] overflow-hidden bg-sand dark:bg-[#30463A]">
                     <div className="absolute inset-0 flex items-center justify-center">
                       <MapPin className="h-10 w-10 text-terra opacity-50" />
                     </div>
@@ -110,60 +104,138 @@ export function Destinations() {
                         }}
                       />
                     )}
-
                   </div>
 
                   <div className="p-4">
-
-                    <p className="flex items-center gap-1 font-serif text-2xl">
-                      <MapPin className="h-4 w-4 text-terra" />
+                    <p className="flex items-center gap-1 font-serif text-2xl text-[#173B30] dark:text-[#F7F3EA]">
+                      <MapPin className="h-4 w-4 shrink-0 text-terra" />
                       {d.city}
                     </p>
 
-                    <p className="text-xs text-mute">
+                    <p className="text-xs text-[#667568] dark:text-[#D5DED2]">
                       {d.region}
                     </p>
 
-                    <p className="mt-2 text-sm">
+                    <p className="mt-2 text-sm text-[#25382D] dark:text-[#E5EADF]">
                       {t('tours_n', { count: d.n })}
                     </p>
-
                   </div>
-
                 </Link>
               );
             })}
-
           </div>
-
         </section>
       ))}
-
     </div>
   );
 }
 
 export function AgencyPublic() {
-  const { id = '' } = useParams(); const { t } = useTranslation();
-  const a = useQuery({ queryKey: ['agency', id], queryFn: async () => (await supabase.from('agencies').select('*').eq('id', id).maybeSingle()).data as Agency | null });
-  const tours = useQuery({ queryKey: ['agency-tours', id], queryFn: () => searchTours({ ...emptyFilters, agency: id }, 60) });
+  const { id = '' } = useParams();
+  const { t } = useTranslation();
+
+  const a = useQuery({
+    queryKey: ['agency', id],
+    queryFn: async () =>
+      (await supabase
+        .from('agencies')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()).data as Agency | null,
+  });
+
+  const tours = useQuery({
+    queryKey: ['agency-tours', id],
+    queryFn: () =>
+      searchTours({ ...emptyFilters, agency: id }, 60),
+  });
+
   if (a.isLoading) return <Spinner />;
-  if (!a.data) return <div className="mx-auto max-w-3xl px-4 py-16"><Empty title={t('agency_nf')} /></div>;
+
+  if (!a.data) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <Empty title={t('agency_nf')} />
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <div className="section-dark mb-8 rounded-3xl p-8"><p className="mb-2 inline-flex items-center gap-1 rounded-full bg-cream/10 px-3 py-1 text-xs"><ShieldCheck className="h-4 w-4" />{t('verified')}</p><h1 className="text-5xl">{a.data.name}</h1><p className="mt-2 max-w-2xl opacity-85">{a.data.description || '—'}</p></div>
-      <h2 className="mb-4 text-3xl">{t('nav_tours')}</h2>
-      {tours.isLoading ? <Spinner /> : !tours.data?.length ? <Empty title={t('empty_tours')} /> : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{tours.data.map((x) => <TourCard key={x.id} t={x} />)}</div>}
+    <div className="mx-auto max-w-7xl px-4 py-10 text-[#173B30] dark:text-[#F7F3EA]">
+      <div className="section-dark mb-8 rounded-3xl p-8 text-[#F7F3EA]">
+        <p className="mb-2 inline-flex items-center gap-1 rounded-full bg-cream/10 px-3 py-1 text-xs text-[#E5EADF]">
+          <ShieldCheck className="h-4 w-4" />
+          {t('verified')}
+        </p>
+
+        <h1 className="text-5xl text-[#F7F3EA]">
+          {a.data.name}
+        </h1>
+
+        <p className="mt-2 max-w-2xl text-[#D5DED2]">
+          {a.data.description || '—'}
+        </p>
+      </div>
+
+      <h2 className="mb-4 text-3xl text-[#173B30] dark:text-[#F7F3EA]">
+        {t('nav_tours')}
+      </h2>
+
+      {tours.isLoading ? (
+        <Spinner />
+      ) : !tours.data?.length ? (
+        <Empty title={t('empty_tours')} />
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {tours.data.map(x => (
+            <TourCard key={x.id} t={x} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
+
 export function About() {
   const { t } = useTranslation();
+
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-10"><PageHeader title={t('nav_about')} sub={t('about_sub')} />
-      <div className="card space-y-3 p-6"><h2 className="text-3xl">{t('about_aim')}</h2><p className="text-mute">{t('about_aim_t')}</p></div>
-      <div className="card space-y-2 p-6"><h2 className="text-3xl">{t('about_actors')}</h2><ul className="list-disc space-y-1 pl-5 text-mute"><li>{t('actor_tourist')}</li><li>{t('actor_agency')}</li><li>{t('actor_admin')}</li></ul></div>
-      <div className="card space-y-2 p-6"><h2 className="text-3xl">{t('about_demo')}</h2><p className="text-mute">{t('about_demo_t')}</p></div>
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 text-[#173B30] dark:text-[#F7F3EA]">
+      <PageHeader
+        title={t('nav_about')}
+        sub={t('about_sub')}
+      />
+
+      <div className="card space-y-3 p-6 dark:border-[#41564A] dark:bg-[#1C3026]">
+        <h2 className="text-3xl text-[#173B30] dark:text-[#F7F3EA]">
+          {t('about_aim')}
+        </h2>
+        <p className="text-[#667568] dark:text-[#D5DED2]">
+          {t('about_aim_t')}
+        </p>
+      </div>
+
+      <div className="card space-y-2 p-6 dark:border-[#41564A] dark:bg-[#1C3026]">
+        <h2 className="text-3xl text-[#173B30] dark:text-[#F7F3EA]">
+          {t('about_actors')}
+        </h2>
+
+        <ul className="list-disc space-y-1 pl-5 text-[#667568] dark:text-[#D5DED2]">
+          <li>{t('actor_tourist')}</li>
+          <li>{t('actor_agency')}</li>
+          <li>{t('actor_admin')}</li>
+        </ul>
+      </div>
+
+      <div className="card space-y-2 p-6 dark:border-[#41564A] dark:bg-[#1C3026]">
+        <h2 className="text-3xl text-[#173B30] dark:text-[#F7F3EA]">
+          {t('about_demo')}
+        </h2>
+
+        <p className="text-[#667568] dark:text-[#D5DED2]">
+          {t('about_demo_t')}
+        </p>
+      </div>
     </div>
   );
 }
