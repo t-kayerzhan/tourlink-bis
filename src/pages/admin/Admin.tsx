@@ -545,7 +545,73 @@ export function AdminReviews() {
     <Table head={['tour', 'rating', 'comment', 'created', 'status', '']}>{q.data.map((r) => <Row key={r.id}><td className="td">{r.tours.title}</td><td className="td">{r.rating}★</td><td className="td max-w-xs whitespace-pre-line break-words">{r.comment}</td><td className="td">{fmtDate(r.created_at, i18n.language)}</td><td className="td"><StatusBadge s={r.is_visible ? 'published' : 'archived'} /></td><td className="td"><button className="btn btn-ghost !px-3 !py-1" onClick={() => vis(r.id, !r.is_visible)}>{r.is_visible ? t('hide') : t('show')}</button></td></Row>)}</Table>}</div>);
 }
 export function AdminAudit() {
-  const { t, i18n } = useTranslation(); const [page, setPage] = useState(0); const PS = 30;
-  const q = useQuery({ queryKey: ['audit', page], queryFn: async () => { const { data, error } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).range(page * PS, page * PS + PS); if (error) throw error; return data as { id: number; actor_id: string | null; action: string; entity_type: string; entity_id: string | null; details: unknown; created_at: string }[]; } });
-  return (<div><PageHeader title={t('ad_audit')} />{q.isLoading ? <Spinner /> : q.error ? <ErrorBox message={errMsg(q.error)} /> : !q.data?.length ? <Empty title={t('empty')} /> : <><Table head={['time', 'actor', 'action', 'entity', 'details']}>{q.data.slice(0, PS).map((l) => <Row key={l.id}><td className="td whitespace-nowrap">{new Date(l.created_at).toLocaleString(i18n.language === 'ru' ? 'ru-RU' : 'en-GB')}</td><td className="td font-mono text-xs">{l.actor_id?.slice(0, 8) ?? 'system'}</td><td className="td">{l.action}</td><td className="td text-xs">{l.entity_type} {l.entity_id?.slice(0, 8)}</td><td className="td max-w-xs truncate text-xs">{JSON.stringify(l.details)}</td></Row>)}</Table><Pager page={page} setPage={setPage} hasNext={q.data.length > PS} /></>}</div>);
+  const { t, i18n } = useTranslation();
+  const [page, setPage] = useState(0);
+  const PS = 30;
+
+  const q = useQuery({
+    queryKey: ['audit', page],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .range(page * PS, page * PS + PS);
+
+      if (error) throw error;
+
+      return data as {
+        id: number;
+        actor_id: string | null;
+        action: string;
+        entity_type: string;
+        entity_id: string | null;
+        details: unknown;
+        created_at: string;
+      }[];
+    },
+  });
+
+  return (
+    <div>
+      <PageHeader title={t('ad_audit')} />
+
+      {q.isLoading ? (
+        <Spinner />
+      ) : q.error ? (
+        <ErrorBox message={errMsg(q.error)} />
+      ) : !q.data?.length ? (
+        <Empty title={t('empty')} />
+      ) : (
+        <>
+          <Table head={['time', 'actor', 'action', 'entity', 'details']}>
+            {q.data.slice(0, PS).map(log => (
+              <Row key={log.id}>
+                <td className="td whitespace-nowrap">
+                  {new Date(log.created_at).toLocaleString(
+                    i18n.language.startsWith('ru') ? 'ru-RU' : 'en-GB'
+                  )}
+                </td>
+                <td className="td font-mono text-xs">
+                  {log.actor_id?.slice(0, 8) ?? 'system'}
+                </td>
+                <td className="td">{log.action}</td>
+                <td className="td text-xs">
+                  {log.entity_type} {log.entity_id?.slice(0, 8)}
+                </td>
+                <td className="td">
+                  <AuditDetails details={log.details} />
+                </td>
+              </Row>
+            ))}
+          </Table>
+          <Pager
+            page={page}
+            setPage={setPage}
+            hasNext={q.data.length > PS}
+          />
+        </>
+      )}
+    </div>
+  );
 }
