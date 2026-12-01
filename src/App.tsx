@@ -56,13 +56,12 @@ export default function App() {
         <Route path="destinations" element={<Destinations />} />
         <Route path="agencies/:id" element={<AgencyPublic />} />
         <Route path="about" element={<About />} />
-        <Route path="promotions" element={<AdminPromotions />} />
+
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
 
         <Route path="quiz" element={<Quiz />} />
         <Route path="compare" element={<Compare />} />
-
         <Route path="offers" element={<Offers />} />
 
         <Route
@@ -132,7 +131,6 @@ export default function App() {
           <Route path="tours" element={<AgencyTours />} />
           <Route path="tours/new" element={<TourForm />} />
           <Route path="tours/:id/edit" element={<TourForm />} />
-
           <Route path="promotions" element={<Promotions />} />
 
           <Route path="calendar" element={<CalendarPage />} />
@@ -155,6 +153,9 @@ export default function App() {
           <Route path="tours" element={<AdminTours />} />
           <Route path="tours/:id/edit" element={<TourForm />} />
           <Route path="destinations" element={<AdminDestinations />} />
+
+          <Route path="promotions" element={<AdminPromotions />} />
+
           <Route path="bookings" element={<AdminBookings />} />
           <Route path="reviews" element={<AdminReviews />} />
           <Route path="audit" element={<AdminAudit />} />
