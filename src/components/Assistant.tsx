@@ -8,6 +8,32 @@ import { Link } from 'react-router-dom';
 
 type Msg = { role: 'user' | 'assistant'; text: string };
 
+
+function MessageContent({ text }: { text: string }) {
+  const parts = text.split(/(\/tours\/[0-9a-fA-F-]{36})/g);
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (/^\/tours\/[0-9a-fA-F-]{36}$/.test(part)) {
+          return (
+            <Link
+              key={index}
+              to={part}
+              className="my-1 inline-flex rounded-lg bg-forest px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-80"
+            >
+              Открыть тур →
+            </Link>
+          );
+        }
+
+        return <span key={index}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+
 export function AssistantWidget({ tourId }: { tourId?: string }) {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
