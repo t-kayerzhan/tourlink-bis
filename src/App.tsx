@@ -1,5 +1,6 @@
 
 import { Route, Routes } from 'react-router-dom';
+import AdminPromotions from './pages/admin/Promotions';
 import Offers from './pages/Offers';
 import Promotions from './pages/agency/Promotions';
 import { Layout } from './components/Layout';
@@ -55,7 +56,7 @@ export default function App() {
         <Route path="destinations" element={<Destinations />} />
         <Route path="agencies/:id" element={<AgencyPublic />} />
         <Route path="about" element={<About />} />
-
+        <Route path="promotions" element={<AdminPromotions />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
 
