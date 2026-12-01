@@ -132,7 +132,20 @@ export function AssistantWidget({ tourId }: { tourId?: string }) {
             : <>
               <div className="flex-1 space-y-2 overflow-auto p-3 text-sm">
                 {!msgs.length && <p className="text-mute">{tourId ? t('ai_hint_tour') : t('ai_hint')}</p>}
-                {msgs.map((m, i) => <p key={i} className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 ${m.role === 'user' ? 'ml-auto bg-terra text-white' : 'bg-sand'}`}>{m.text}</p>)}
+                
+{msgs.map((m, i) => (
+  <div
+    key={i}
+    className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 ${
+      m.role === 'user'
+        ? 'ml-auto bg-terra text-white'
+        : 'bg-sand'
+    }`}
+  >
+    <MessageContent text={m.text} />
+  </div>
+))}
+
                 {busy && <p className="text-mute">…</p>}
                 {error && <p className="text-terra" role="alert">{error}</p>}
                 <div ref={end} />
