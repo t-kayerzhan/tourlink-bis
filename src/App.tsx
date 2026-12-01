@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
+import Offers from './pages/Offers';
+import Promotions from './pages/agency/Promotions';
 import { Layout } from './components/Layout';
 import { Require, NotFound } from './components/Guard';
 import Home from './pages/Home';
