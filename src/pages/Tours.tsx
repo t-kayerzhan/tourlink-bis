@@ -15,6 +15,35 @@ import { AssistantWidget } from '../components/Assistant';
 export default function Tours() {
   const { t } = useTranslation(); const [params, setParams] = useSearchParams(); const { session } = useAuth(); const toast = useToast();
   const f = useMemo(() => filtersFromParams(params), [params]);
+  
+  const restored = useRef(false);
+
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+
+    const saved = sessionStorage.getItem('tourlink_filters');
+    if (!saved) return;
+
+    const previous = new URLSearchParams(saved);
+    const combined = new URLSearchParams(previous);
+
+    params.forEach((value, key) => {
+      combined.set(key, value);
+    });
+
+    if (combined.toString() !== params.toString()) {
+      setParams(combined, { replace: true });
+    }
+  }, [params, setParams]);
+
+  useEffect(() => {
+    if (!restored.current) return;
+    if (params.toString()) {
+      sessionStorage.setItem('tourlink_filters', params.toString());
+    }
+  }, [params]);
+
   const set = (k: keyof Filters, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }); };
   const fav = useFavorites(); const cmp = useCompare();
   const tours = useQuery({ queryKey: ['tours', f], queryFn: () => searchTours(f, 60) });
