@@ -41,6 +41,9 @@ export function Layout() {
                 {role !== 'admin' && !agency && <Link className="btn btn-ghost" to="/agency/apply">{t('nav_apply')}</Link>}
                 {agency && agency.status !== 'approved' && <Link className="btn btn-ghost" to="/agency/apply">{t('nav_apply')}</Link>}
                 <Link className="btn btn-ghost" to="/my-bookings">{t('nav_bookings')}</Link>
+                <Link className="btn btn-ghost" to="/favorites">
+  ❤️ {t('nav_favorites')}
+</Link>
                 <Link className="btn btn-ghost" to="/profile">{profile?.full_name || t('nav_profile')}</Link>
                 <button className="btn btn-ghost !px-3" onClick={async () => { await signOut(); nav('/'); }} aria-label={t('logout')}><LogOut className="h-4 w-4" /></button>
               </div>
