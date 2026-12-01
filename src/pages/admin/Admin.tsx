@@ -11,13 +11,57 @@ import { Spinner, Empty, ErrorBox, PageHeader, StatusBadge, Confirm, Modal, Fiel
 import { useToast } from '../../lib/toast';
 import { useAuth } from '../../lib/auth';
 
+
 export function AdminShell() {
-  const { t } = useTranslation();
-  const items = [['/admin', 'ad_overview'], ['/admin/agencies', 'ad_agencies'], ['/admin/users', 'ad_users'], ['/admin/tours', 'ad_tours'], ['/admin/destinations', 'ad_destinations'], ['/admin/bookings', 'ad_bookings'], ['/admin/reviews', 'ad_reviews'], ['/admin/audit', 'ad_audit']];
-  return (<div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[14rem_1fr]">
-    <nav className="card flex gap-1 overflow-x-auto p-2 lg:h-fit lg:flex-col" aria-label="Admin">{items.map(([to, k]) => <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => `whitespace-nowrap rounded-xl px-3 py-2 text-sm ${isActive ? 'bg-forest text-cream' : 'hover:bg-sand'}`}>{t(k)}</NavLink>)}</nav>
-    <div className="min-w-0"><Outlet /></div></div>);
+  const { t, i18n } = useTranslation();
+
+  const items = [
+    ['/admin', 'ad_overview'],
+    ['/admin/agencies', 'ad_agencies'],
+    ['/admin/users', 'ad_users'],
+    ['/admin/tours', 'ad_tours'],
+    ['/admin/destinations', 'ad_destinations'],
+    ['/admin/promotions', 'ad_promotions'],
+    ['/admin/bookings', 'ad_bookings'],
+    ['/admin/reviews', 'ad_reviews'],
+    ['/admin/audit', 'ad_audit'],
+  ];
+
+  return (
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[14rem_1fr]">
+      <nav
+        className="card flex gap-1 overflow-x-auto p-2 lg:h-fit lg:flex-col"
+        aria-label="Admin"
+      >
+        {items.map(([to, key]) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/admin'}
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-xl px-3 py-2 text-sm ${
+                isActive
+                  ? 'bg-forest text-cream'
+                  : 'hover:bg-sand'
+              }`
+            }
+          >
+            {key === 'ad_promotions'
+              ? i18n.language.startsWith('ru')
+                ? 'Промокоды'
+                : 'Promotions'
+              : t(key)}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="min-w-0">
+        <Outlet />
+      </div>
+    </div>
+  );
 }
+
 const Table = ({ head, children }: { head: string[]; children: ReactNode }) => { const { t } = useTranslation(); return <div className="card overflow-x-auto"><table className="w-full"><thead><tr>{head.map((h) => <th key={h} className="th">{h && t('col_' + h)}</th>)}</tr></thead><tbody>{children}</tbody></table></div>; };
 const Row = ({ children }: { children: ReactNode }) => <tr className="border-t border-sand">{children}</tr>;
 
