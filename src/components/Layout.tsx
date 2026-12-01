@@ -150,9 +150,10 @@ export function Layout() {
       <header className="sticky top-0 z-[1500] border-b border-sand bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
           <Link
-            to="/"
-            className="flex items-center gap-2 font-serif text-2xl font-bold text-forest dark:text-cream"
-          >
+  to="/"
+  className="flex items-center gap-2 font-serif text-2xl font-bold"
+  style={{ color: dark ? '#F7F3EA' : '#1D3B2C' }}
+>
             <Mountain className="h-6 w-6 text-terra" />
             TourLink
           </Link>
